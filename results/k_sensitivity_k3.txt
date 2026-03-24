@@ -1,0 +1,57 @@
+============================================================
+K=3 THRESHOLD SENSITIVITY RESULTS
+============================================================
+
+Post-filter dataset (MIN_USER_RATINGS=3, MIN_PRODUCT_RATINGS=3):
+  Users       : 1,109
+  Items       : 1,179
+  Interactions: 3,632
+  Density     : 0.2778%
+
+Loading ratings …
+  Eligible users (≥3 ratings): 501
+  MIN_ITEM_RATINGS filter: ≥3 train interactions
+  User-CF neighbors: top-50
+  Impossible-item policy: count impossible as zero
+  Seeds: [42, 123, 456]
+
+[Seed 1/3: 42] Building artifacts + evaluating …
+[Seed 2/3: 123] Building artifacts + evaluating …
+[Seed 3/3: 456] Building artifacts + evaluating …
+
+==========================================================================================
+  OFFLINE EVALUATION RESULTS
+  Leave-One-Out | K=5 | Seeds=[42, 123, 456] | User-CF neighbors=50
+  All model components built from TRAIN DATA ONLY (no leakage)
+  Active-product filter: >=3 train ratings (matches production)
+  Std computed ACROSS seed-level means
+==========================================================================================
+Metric                    item_cf                 user_cf                popularity       
+------------------------------------------------------------------------------------------
+HitRate@5            0.0100 +/- 0.0020       0.0113 +/- 0.0046       0.0047 +/- 0.0030    
+NDCG@5               0.0057 +/- 0.0004       0.0066 +/- 0.0023       0.0026 +/- 0.0019    
+Precision@5 †        0.0020 +/- 0.0004       0.0023 +/- 0.0009       0.0009 +/- 0.0006    
+Recall@5 ‡           0.0100 +/- 0.0020       0.0113 +/- 0.0046       0.0047 +/- 0.0030    
+Coverage@5           0.6632 +/- 0.0044       0.4413 +/- 0.0164       0.0124 +/- 0.0002    
+------------------------------------------------------------------------------------------
+n_counted_users             501                     501                     501           
+
+Held-out item coverage (avg across seeds):
+  Total test users           : 501
+  Evaluable (in train catalog): 237
+  Impossible (filtered out)   : 264
+  Policy: count impossible as zero
+
+Notes:
+  + Precision@5 = HitRate@5 / 5 under LOO with 1 relevant item
+  ++ Recall@5   = HitRate@5 under LOO with 1 relevant item
+  Coverage@5  = unique items recommended / train catalog size
+  RMSE/MAE excluded: serving scores are not rating-scale predictions
+
+
+Summary:
+  Evaluable users    : 237
+  Impossible %       : 52.7%
+  Item-CF HR@5       : 0.0100
+  User-CF HR@5       : 0.0113
+  Popularity HR@5    : 0.0047

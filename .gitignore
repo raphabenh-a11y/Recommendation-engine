@@ -10,3 +10,11 @@ __pycache__/
 # R
 .Rhistory
 .RData
+
+# Class
+.Class
+
+# Frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/

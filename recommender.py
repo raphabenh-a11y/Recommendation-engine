@@ -19,8 +19,9 @@ import pandas as pd
 
 
 # ── Config ────────────────────────────────────────────────────────────────────
-MIN_USER_RATINGS = 3   # mirrors R: active_users filter (n >= 3)
-TOPK             = 5   # mirrors R: top_n = 5
+MIN_USER_RATINGS    = 3  # Chosen value (threshold experiment 2026-03-22) — mirrors engine.R and evaluation.py
+MIN_PRODUCT_RATINGS = 3  # Mirrors engine.R MIN_PRODUCT_RATINGS and evaluation.py — canonical source for api.py
+TOPK                = 5  # mirrors R: top_n = 5
 MODEL_DIR        = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
 ENGINE_R         = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine.R")
 
@@ -87,7 +88,7 @@ class RecommendationEngine:
         return str(user_id).strip() in self.all_user_ids
 
     def get_product_name(self, product_id: str) -> str:
-        return self._product_names.get(str(product_id), "")
+        return self._product_names.get(str(product_id), "Unknown product")
 
     def get_stats(self) -> dict:
         n_users    = self._user_ratings["UserId"].nunique()
@@ -99,6 +100,11 @@ class RecommendationEngine:
             "products":     n_items,
             "interactions": n_interact,
             "sparsity":     sparsity,
+            # Pre-filter counts (post-dedup, before activity filtering).
+            # n_all_users comes from all_users.csv (engine.R Step 5).
+            # n_cf_eligible == users (same set — post-filter active users).
+            "n_all_users":   len(self.all_user_ids),
+            "n_cf_eligible": n_users,
         }
 
     # ── private recommendation methods ─────────────────────────────────────────
@@ -136,7 +142,7 @@ class RecommendationEngine:
                 label="Item-Based CF",
                 items=[],
                 available=False,
-                reason="Fewer than 3 ratings — item-based personalization unavailable",
+                reason=f"Fewer than {MIN_USER_RATINGS} ratings — item-based personalization unavailable",
             )
 
         user_rows = self._user_ratings[self._user_ratings["UserId"] == user_id]
@@ -147,7 +153,13 @@ class RecommendationEngine:
             if row["ProductId"] in self._item_idx:
                 user_vec[self._item_idx[row["ProductId"]]] = float(row["Rating"])
 
-        # Item-CF scoring: scores = user_vec · item_sim_matrix
+        # Mean-center query vector: item_sim was built on user-mean-centered profiles
+        # (engine.R ITEM_CF_MATRIX = R_centered), so the query must match that representation.
+        _nonzero_qv = user_vec != 0
+        if _nonzero_qv.any():
+            user_vec[_nonzero_qv] -= user_vec[_nonzero_qv].mean()
+
+        # Item-CF scoring: scores = user_vec_centered · item_sim_matrix
         scores = user_vec @ self._item_sim   # shape: (n_products,)
 
         # Mask already-seen items
@@ -177,7 +189,7 @@ class RecommendationEngine:
                 label="User-Based CF",
                 items=[],
                 available=False,
-                reason="Fewer than 3 ratings — user-based personalization unavailable",
+                reason=f"Fewer than {MIN_USER_RATINGS} ratings — user-based personalization unavailable",
             )
 
         # Weighted sum of other users' ratings for each item
@@ -260,15 +272,17 @@ class RecommendationEngine:
             if pid not in seen:
                 pool_rank[pid] = pool_pos
 
-        pop_n: dict[str, int] = dict(zip(
+        # pop_reach: recency-weighted reach score (float = sum of time_weights for this product).
+        # Not an interaction count — reflects how many recent raters this product attracted.
+        pop_reach: dict[str, float] = dict(zip(
             self._popular_df["ProductId"].astype(str),
-            self._popular_df["n"].astype(int),
+            self._popular_df["n"].astype(float),
         ))
 
         explanations = []
         for pid, score in result.items:
-            rank = pool_rank.get(pid, len(self._popular_items_scored))
-            n    = pop_n.get(pid, 0)
+            rank  = pool_rank.get(pid, len(self._popular_items_scored))
+            reach = pop_reach.get(pid, 0.0)
             explanations.append({
                 "product_id":   pid,
                 "method":       "popularity",
@@ -276,7 +290,7 @@ class RecommendationEngine:
                 "strength":     self._popularity_strength(rank),
                 "evidence": {
                     "popularity_rank":   rank,
-                    "interaction_count": n,
+                    "recency_reach":     round(reach, 2),   # sum(time_weight): recency-weighted rater count
                     "pool_size":         len(self._popular_items_scored),
                 },
             })
@@ -305,8 +319,10 @@ class RecommendationEngine:
                 })
                 continue
 
-            # Contribution of each past rated item i to this recommended item:
-            # contrib(i → rec) = user_rating[i] * item_sim[i, rec_idx]
+            # Contribution of each past rated item i to this recommended item (approximation).
+            # Scoring uses centered user_vec; explanation uses raw Rating from user_ratings.csv.
+            # This is intentional: raw ratings are more interpretable for display purposes.
+            # contrib(i → rec) = raw_rating[i] * item_sim[i, rec_idx]
             contribs = []
             for _, row in user_rows.iterrows():
                 past_pid = str(row["ProductId"])
@@ -376,8 +392,11 @@ class RecommendationEngine:
                 })
                 continue
 
-            item_ratings = self._user_item_matrix[:, item_col]  # (n_active_users,)
-            mask         = (sim_row > 0) & (item_ratings > 0)
+            item_ratings = self._user_item_matrix[:, item_col]  # (n_active_users,) — centered
+            # Post-centering semantics: item_ratings > 0 means "rated above their own average".
+            # mask counts similar users with positive preference signal for this item.
+            # avg_neighbor_score is a centered residual (not an absolute star rating).
+            mask               = (sim_row > 0) & (item_ratings > 0)
             similar_user_count = int(mask.sum())
             avg_neighbor_score = round(float(item_ratings[mask].mean()), 2) if similar_user_count > 0 else 0.0
 
@@ -435,7 +454,20 @@ class RecommendationEngine:
         pivot = pivot.reindex(columns=self.item_ids, fill_value=0.0)
         # Reindex rows to match user_sim row order
         pivot = pivot.reindex(self._user_ids_cf, fill_value=0.0)
-        self._user_item_matrix = pivot.values.astype(np.float64)  # (n_users, n_items)
+        user_item_raw = pivot.values.astype(np.float64)  # (n_users, n_items)
+
+        # Mean-center for user-CF scoring (mirrors engine.R USER_CF_MATRIX = R_centered).
+        # user_sim was built on centered data; scoring must use the same representation.
+        # Scores are CENTERED RESIDUAL RANKING SCORES only:
+        #   positive → item expected above this user's average preference
+        #   zero / negative → no positive CF signal (excluded from recommendations)
+        # User means are NOT reintroduced before ranking — reintroduction would restore
+        # the rating-scale bias that centering is designed to remove.
+        _nonzero = user_item_raw != 0
+        _counts  = _nonzero.sum(axis=1)
+        _counts  = np.where(_counts == 0, 1, _counts)   # guard: all-zero user row
+        _means   = user_item_raw.sum(axis=1) / _counts
+        self._user_item_matrix = user_item_raw - np.outer(_means, np.ones(user_item_raw.shape[1])) * _nonzero
 
         # ── popular items fallback — top-20 pool, data-derived scores ─────────
         popular_df  = pd.read_csv(os.path.join(MODEL_DIR, "popular_items.csv"),
@@ -450,9 +482,15 @@ class RecommendationEngine:
         self._popular_df   = popular_df  # kept for explanation lookup (columns: ProductId, n)
 
         # ── product names lookup ───────────────────────────────────────────────
-        names_df            = pd.read_csv(os.path.join(MODEL_DIR, "product_names.csv"),
-                                          dtype={"ProductId": str})
-        self._product_names = dict(zip(names_df["ProductId"], names_df["product_name"]))
+        names_df = pd.read_csv(os.path.join(MODEL_DIR, "product_names.csv"),
+                               dtype={"ProductId": str})
+        # popular_items.csv (loaded above) covers pre-filter products that may not survive
+        # k-core filtering and therefore won't appear in product_names.csv (post-filter).
+        # Merge popular names first so product_names.csv wins on any overlap.
+        pop_names = {str(row["ProductId"]): row["product_name"]
+                     for _, row in popular_df.iterrows()
+                     if pd.notna(row.get("product_name", ""))}
+        self._product_names = {**pop_names, **dict(zip(names_df["ProductId"], names_df["product_name"]))}
 
         # ── all known user IDs (full dataset, pre-filter — for user_exists) ────
         users_df          = pd.read_csv(os.path.join(MODEL_DIR, "all_users.csv"),

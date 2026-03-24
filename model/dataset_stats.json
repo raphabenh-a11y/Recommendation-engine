@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "created_at": "2026-03-24T11:25:55.785631Z",
+    "pipeline": "corrected (iterative k-core before LOO split)",
+    "min_user_ratings": 3,
+    "min_product_ratings": 3,
+    "note": "engine_export = user_ratings.csv as loaded by evaluation.py (post-dedup, post-engine-k-core \u2014 NOT raw input). eval_kcore = after evaluation.py's own k-core safety check. These should be identical if engine.R applied iterative k-core with the same thresholds. engine.R and evaluation.py MUST keep MIN_USER_RATINGS and MIN_PRODUCT_RATINGS in sync."
+  },
+  "engine_export": {
+    "stage": "as loaded from user_ratings.csv (post-dedup, post-engine-k-core)",
+    "users": 285,
+    "products": 416,
+    "interactions": 1620
+  },
+  "eval_kcore": {
+    "stage": "after evaluation.py iterative k-core safety check",
+    "users": 285,
+    "products": 416,
+    "interactions": 1620,
+    "iterations": 1,
+    "pct_users_retained": 100.0,
+    "pct_products_retained": 100.0,
+    "pct_interactions_retained": 100.0
+  },
+  "split": {
+    "stage": "after LOO split (averaged over seeds)",
+    "n_seeds": 3,
+    "avg_n_total": 285.0,
+    "avg_n_evaluable": 285.0,
+    "avg_n_impossible": 0,
+    "impossible_pct": 0.0
+  },
+  "validation": {
+    "status": "passed",
+    "invalid_test_cases": 0,
+    "invalid_pct": 0.0,
+    "kcore_applied": true,
+    "note": "invalid_test_cases counts held-out items absent from the training catalog \u2014 a pipeline error, not a model miss. k-core before split guarantees this is always 0."
+  }
+}
