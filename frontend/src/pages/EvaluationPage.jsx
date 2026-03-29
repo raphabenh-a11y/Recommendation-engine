@@ -11,6 +11,7 @@ import { Bar } from "react-chartjs-2";
 import Layout from "../components/Layout";
 import MetricCard from "../components/MetricCard";
 import StatCard from "../components/StatCard";
+import BackButton from "../components/BackButton";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -491,6 +492,8 @@ export default function EvaluationPage() {
   const nLooTotal = meta?.n_total ?? null;
 
   return (
+    <>
+    <BackButton />
     <Layout sidebar={sidebar}>
       {/* Page header */}
       <h1 className="gradient-title mb-3">Model Evaluation</h1>
@@ -1003,5 +1006,6 @@ export default function EvaluationPage() {
         Evaluation
       </p>
     </Layout>
+    </>
   );
 }

@@ -28,6 +28,9 @@ export default function Layout({ sidebar, children }) {
         <div className="p-7 pt-8 flex flex-col h-full">
           {/* Nav links */}
           <nav className="mb-7 flex flex-col gap-1" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <NavLink to="/presentation" className={navLinkClass}>
+              Presentation
+            </NavLink>
             <NavLink to="/" end className={navLinkClass}>
               Recommendations
             </NavLink>

@@ -4,6 +4,7 @@ import StatCard from "../components/StatCard";
 import SkeletonCard from "../components/SkeletonCard";
 import ProductCard from "../components/ProductCard";
 import Toast from "../components/Toast";
+import BackButton from "../components/BackButton";
 
 const TABS = [
   { key: "popularity", label: "Trending" },
@@ -197,6 +198,8 @@ export default function RecommendationPage() {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
+    <>
+    <BackButton />
     <Layout sidebar={sidebar}>
       {/* Page header */}
       <h1 className="gradient-title mb-3">Product Recommender</h1>
@@ -387,6 +390,7 @@ export default function RecommendationPage() {
       {/* Toast */}
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
     </Layout>
+    </>
   );
 }
 

@@ -18,8 +18,8 @@
   --accent-violet:  #8b5cf6;
   --accent-pink:    #f472b6;
   --accent-emerald: #34d399;
-  --glow-cyan:      0 0 28px rgba(0, 240, 255, 0.2);
-  --glow-violet:    0 0 28px rgba(139, 92, 246, 0.22);
+  --glow-cyan:      0 0 32px rgba(0, 240, 255, 0.38);
+  --glow-violet:    0 0 32px rgba(139, 92, 246, 0.35);
   --border:         rgba(255, 255, 255, 0.06);
 }
 
@@ -97,7 +97,7 @@ html, body {
   font-size: clamp(1.8rem, 3.5vw, 2.4rem);
   letter-spacing: -0.04em;
   line-height: 1.15;
-  background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #a78bfa 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #7c3aed 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -166,7 +166,7 @@ html, body {
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.07), transparent);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), transparent);
 }
 
 /* ── Scrollbar ────────────────────────────────────────────────────────────── */
@@ -178,3 +178,410 @@ html, body {
 /* ── Details/summary native reset ────────────────────────────────────────── */
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* ── Presentation page ────────────────────────────────────────────────────── */
+
+/* Nav dots (fixed right-side slide navigator) */
+.pres-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: all 0.25s ease;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  display: block;
+}
+
+.pres-dot.active {
+  width: 9px;
+  height: 9px;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+}
+
+/* Presentation typography */
+.pres-title {
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.pres-eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 0.6rem;
+}
+
+/* Stronger motion: Pipeline step entrance (translateX, not Y) */
+@keyframes pipelineStepIn {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Stronger motion: Constraints opposing slide-in */
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-36px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(36px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Roadmap / closing: reduced intensity */
+@keyframes calmIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* High-impact number entrance: spring scale */
+@keyframes numberReveal {
+  from { opacity: 0; transform: scale(0.75) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* S17 Decision Map keyframes */
+@keyframes nodeAppear {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes lightSweep {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(210%); }
+}
+@keyframes glowBreathe {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+@keyframes flowRight {
+  0%   { transform: translateX(-110%); opacity: 0; }
+  15%  { opacity: 0.85; }
+  85%  { opacity: 0.85; }
+  100% { transform: translateX(110%); opacity: 0; }
+}
+@keyframes pulsateRing {
+  0%   { transform: scale(1);   opacity: 0.7;  }
+  60%  { transform: scale(1.6); opacity: 0.25; }
+  100% { transform: scale(2.0); opacity: 0;    }
+}
+@keyframes axisGrow {
+  from { transform: scaleX(0) scaleY(0); opacity: 0; }
+  to   { transform: scaleX(1) scaleY(1); opacity: 1; }
+}
+
+/* Section divider accent */
+.section-divider {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-cyan), transparent);
+  margin-bottom: 1.5rem;
+  border: none;
+}
+
+/* Winner badge */
+.winner-badge {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: #06060f;
+  background: var(--accent-cyan);
+  border-radius: 20px;
+  padding: 2px 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Impact number — giant metric display */
+.impact-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+/* Problem section split layout (S3) */
+.problem-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+@media (max-width: 768px) {
+  .problem-split {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* Pipeline horizontal responsive */
+@media (max-width: 899px) {
+  .pipeline-horizontal { display: none !important; }
+  .pipeline-vertical   { display: flex !important; }
+}
+@media (min-width: 900px) {
+  .pipeline-horizontal { display: flex !important; }
+  .pipeline-vertical   { display: none !important; }
+}
+
+/* Data constraint horizontal responsive */
+@media (max-width: 799px) {
+  .constraint-horizontal { display: none !important; }
+  .constraint-vertical   { display: block !important; }
+}
+@media (min-width: 800px) {
+  .constraint-horizontal { display: grid !important; }
+  .constraint-vertical   { display: none !important; }
+}
+
+/* K-core flow layout responsive */
+@media (max-width: 819px) {
+  .kcore-flow-horizontal { display: none !important; }
+  .kcore-flow-vertical   { display: block !important; }
+}
+@media (min-width: 820px) {
+  .kcore-flow-horizontal { display: grid !important; }
+  .kcore-flow-vertical   { display: none !important; }
+}
+
+/* K-core trade-off panels */
+.kcore-tradeoff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+@media (max-width: 640px) {
+  .kcore-tradeoff { grid-template-columns: 1fr; }
+}
+
+/* Enrichment card 2-col body */
+.enrich-body {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 1.25rem;
+}
+@media (max-width: 680px) {
+  .enrich-body { grid-template-columns: 1fr; gap: 0.7rem; }
+}
+
+/* ── Presentation visual effects ──────────────────────────────────────────── */
+
+/* S3: stat block breathing glow — low intensity, 6s cycle, serious not decorative */
+@keyframes borderPulse {
+  0%, 100% { box-shadow: 0 0 16px rgba(139,92,246,0.08); }
+  50%       { box-shadow: 0 0 32px rgba(139,92,246,0.20); }
+}
+.pres-stat-breathe {
+  animation: borderPulse 6s ease-in-out infinite;
+}
+
+/* S14: hover-activated rainbow border (implication cards)
+   Same conic-gradient mechanism as .product-card but configurable radius + slower spin */
+.pres-card-glow {
+  position: relative;
+  --pres-glow-radius: 14px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.pres-card-glow::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: calc(var(--pres-glow-radius) + 2px);
+  padding: 2px;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent  0deg,
+    #f472b6     50deg,
+    #d79f1e     95deg,
+    #5a922c    140deg,
+    #00f0ff    185deg,
+    #8b5cf6    225deg,
+    transparent 260deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.pres-card-glow:hover::after {
+  opacity: 1;
+  animation: glowSpin 4s linear infinite;
+}
+.pres-card-glow:hover {
+  transform: translateY(-4px);
+}
+
+/* S11: always-on faint rainbow ring, brightens on hover (trade-off cards)
+   Speed staggered per card via --pres-glow-speed to avoid synchronised pulsing */
+.pres-glow-ambient {
+  position: relative;
+  --pres-glow-radius: 16px;
+  --pres-glow-speed: 9s;
+}
+.pres-glow-ambient::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: calc(var(--pres-glow-radius) + 2px);
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent  0deg,
+    #f472b6     50deg,
+    #d79f1e     95deg,
+    #5a922c    140deg,
+    #00f0ff    185deg,
+    #8b5cf6    225deg,
+    transparent 260deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.18;
+  animation: glowSpin var(--pres-glow-speed) linear infinite;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.4s ease;
+}
+.pres-glow-ambient:hover::after {
+  opacity: 0.65;
+  animation-duration: 3.5s;
+}
+
+/* S15/S16: ambient section halo — large blurred radial glow behind showcase content */
+.pres-section-halo-cyan {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.pres-section-halo-cyan::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  right: 0;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(0,240,255,0.07) 0%, transparent 65%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.pres-section-halo-violet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.pres-section-halo-violet::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 0;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(139,92,246,0.07) 0%, transparent 65%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* S5: mission pillar cards — subtle hover lift + glow via CSS custom properties */
+.pres-pillar-card {
+  cursor: pointer;
+  border: 1px solid var(--pillar-border-rest);
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+}
+.pres-pillar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px var(--pillar-glow);
+  border-color: var(--pillar-border-hover);
+}
+
+/* S10: model comparison rows — hover lift for demarcation */
+.model-row {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.model-row:hover {
+  transform: translateY(-2px);
+}
+
+/* S11: trade-off duel rows — lightweight hover lift, no glow ring */
+.pres-duel-row {
+  transition: transform 0.2s ease, background 0.2s ease;
+  cursor: default;
+}
+.pres-duel-row:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* ─── Presentation Section Scroll Transitions ──────────────────────────────── */
+
+/* Regular sections: opacity + translateY */
+.pres-section-block {
+  transition:
+    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+.pres-section-block.pres-scroll-above {
+  opacity: 0.45;
+  transform: translateY(-16px);
+}
+.pres-section-block.pres-scroll-below {
+  opacity: 0.45;
+  transform: translateY(16px);
+}
+.pres-section-block.pres-scroll-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Tall sections (sticky children): opacity only — transform breaks sticky positioning */
+.pres-section-tall {
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+.pres-section-tall.pres-scroll-above,
+.pres-section-tall.pres-scroll-below {
+  opacity: 0.45;
+}
+.pres-section-tall.pres-scroll-active {
+  opacity: 1;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .pres-section-block,
+  .pres-section-tall {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

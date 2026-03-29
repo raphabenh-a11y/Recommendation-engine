@@ -1,0 +1,104 @@
+{
+  "item_cf": {
+    "hit_rate": {
+      "mean": 0.024561403508771933,
+      "std": 0.007017543859649124
+    },
+    "ndcg": {
+      "mean": 0.015228223229296475,
+      "std": 0.0049239711455159076
+    },
+    "precision": {
+      "mean": 0.004912280701754386,
+      "std": 0.0014035087719298242
+    },
+    "recall": {
+      "mean": 0.024561403508771933,
+      "std": 0.007017543859649124
+    },
+    "coverage": {
+      "mean": 0.875,
+      "std": 0.017334381132038407
+    },
+    "n_users": 285
+  },
+  "user_cf": {
+    "hit_rate": {
+      "mean": 0.023391812865497075,
+      "std": 0.007304091226196957
+    },
+    "ndcg": {
+      "mean": 0.013033150274079752,
+      "std": 0.003271907036167673
+    },
+    "precision": {
+      "mean": 0.004678362573099414,
+      "std": 0.0014608182452393907
+    },
+    "recall": {
+      "mean": 0.023391812865497075,
+      "std": 0.007304091226196957
+    },
+    "coverage": {
+      "mean": 0.6169871794871794,
+      "std": 0.015454568527232286
+    },
+    "n_users": 285
+  },
+  "popularity": {
+    "hit_rate": {
+      "mean": 0.015204678362573101,
+      "std": 0.0020257904182092125
+    },
+    "ndcg": {
+      "mean": 0.008906378940424382,
+      "std": 0.0008131219592865424
+    },
+    "precision": {
+      "mean": 0.0030409356725146198,
+      "std": 0.00040515808364184256
+    },
+    "recall": {
+      "mean": 0.015204678362573101,
+      "std": 0.0020257904182092125
+    },
+    "coverage": {
+      "mean": 0.01842948717948718,
+      "std": 0.0013878612240135245
+    },
+    "n_users": 285
+  },
+  "_meta": {
+    "min_user_ratings": 3,
+    "min_product_ratings": 3,
+    "n_total": 285,
+    "n_evaluable": 285,
+    "n_impossible": 0,
+    "kcore_applied": true,
+    "kcore_stats": {
+      "loaded_users": 285,
+      "loaded_products": 416,
+      "loaded_interactions": 1620,
+      "kcore_users": 285,
+      "kcore_products": 416,
+      "kcore_interactions": 1620,
+      "iterations": 1,
+      "sparsity": 0.98633603,
+      "pct_users_retained": 100.0,
+      "pct_products_retained": 100.0,
+      "pct_interactions_retained": 100.0
+    },
+    "sparsity": 0.98633603,
+    "n_eligible": 285,
+    "pct_eligible": 100.0,
+    "seeds": [
+      42,
+      123,
+      456
+    ],
+    "k": 5,
+    "top_n_neighbors": 50,
+    "data_file": "data_min3.csv",
+    "isolation_note": "experiment only \u2014 no model/ artifacts modified"
+  }
+}

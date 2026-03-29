@@ -1,0 +1,17 @@
+{
+  "threshold": 3,
+  "source": "model/all_user_ratings.csv",
+  "loaded_users": 6990,
+  "loaded_products": 8518,
+  "loaded_interactions": 14552,
+  "kcore_users": 285,
+  "kcore_products": 416,
+  "kcore_interactions": 1620,
+  "iterations": 10,
+  "sparsity": 0.98633603,
+  "pct_users_retained": 4.08,
+  "pct_products_retained": 4.88,
+  "pct_interactions_retained": 11.13,
+  "n_eligible_for_loo": 285,
+  "pct_eligible_for_loo": 100.0
+}
